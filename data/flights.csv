@@ -1,0 +1,5 @@
+# Flights (owner: flight_node). Times in minutes since midnight: 620 = 10:20
+id,pax,transfer_pax,sched_min,delay_min,gate,next_flight,next_dep_min,status
+TU701,240,35,620,0,G12,TU845,675,ON_TIME
+TU702,180,12,640,0,G18,TU910,730,ON_TIME
+TU703,150,20,655,0,G20,TU512,720,ON_TIME

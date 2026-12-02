@@ -1,0 +1,5 @@
+# U = 2/5 + 4/7 = 0.971: above the RM bound (0.828), below 1.
+# RM misses a deadline, EDF and LLF do not.
+#   ./build/schedsim sched/examples/rm_vs_edf.txt --compare
+task T1 C=2 T=5
+task T2 C=4 T=7

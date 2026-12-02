@@ -1,0 +1,57 @@
+/* entities.def — THE place where the airport's data is defined.
+ *
+ * One entity = one list of fields. Each field: X(S, TYPE, name, length)
+ *   TYPE   : STR (text), INT (integer), NUM (decimal)
+ *   length : max characters for STR (including the final '\0'), 0 otherwise
+ *   The FIRST field is the key (a STR, unique per row).
+ *
+ * From this file the framework generates, with no extra code:
+ *   - the C struct            flight_t, gate_t, ...
+ *   - JSON read/write         rt_ent_to_json / rt_ent_from_json
+ *   - file loading            RT_LOAD("data/flights.csv", flight, array)  (.csv .json .jsonl)
+ *   - the update event        FLIGHT_UPDATED, GATE_UPDATED, ...
+ *   - the Python classes      python/entities.py   (make entities)
+ *
+ * To add an entity: write its FIELDS list, then add one line to RT_ENTITIES.
+ * Times are in minutes since midnight (10:20 -> 620) unless the name says _ms.
+ */
+
+#define FLIGHT_FIELDS(X, S) \
+    X(S, STR, id,           8)   /* TU701                           */ \
+    X(S, INT, pax,          0)   /* passengers on board             */ \
+    X(S, INT, transfer_pax, 0)   /* of which in connection          */ \
+    X(S, INT, sched_min,    0)   /* scheduled arrival, 620 = 10:20  */ \
+    X(S, INT, delay_min,    0)   /* current delay                   */ \
+    X(S, STR, gate,         8)   /* current gate                    */ \
+    X(S, STR, next_flight,  8)   /* connecting flight               */ \
+    X(S, INT, next_dep_min, 0)   /* its departure, 675 = 11:15      */ \
+    X(S, STR, status,       16)  /* ON_TIME, DELAYED, HOLD, ...     */
+
+#define GATE_FIELDS(X, S) \
+    X(S, STR, id,           8)   /* G12                             */ \
+    X(S, STR, terminal,     4)   \
+    X(S, INT, walk_min,     0)   /* walk from security, minutes     */ \
+    X(S, STR, state,        8)   /* FREE, BUSY, DOWN                */ \
+    X(S, STR, flight,       8)   /* flight using it, "" if none     */
+
+#define PAX_GROUP_FIELDS(X, S) \
+    X(S, STR, id,           12)  /* TU701-TU845                     */ \
+    X(S, STR, flight,       8)   /* arriving flight                 */ \
+    X(S, STR, next_flight,  8)   /* connecting flight               */ \
+    X(S, INT, count,        0)   /* passengers in the group         */ \
+    X(S, INT, missing,      0)   /* not boarded yet                 */ \
+    X(S, INT, lost_min,     0)   /* time already lost waiting       */
+
+/* added in the tutorial (docs/TUTORIAL.md) */
+#define DEICE_PAD_FIELDS(X, S) \
+    X(S, STR, id,           8)   /* PAD1                            */ \
+    X(S, STR, state,        8)   /* FREE, BUSY                      */ \
+    X(S, STR, flight,       8)   \
+    X(S, INT, fluid_l,      0)   /* de-icing fluid left, litres     */
+
+/* name used in files, events and Python  |  its field list */
+#define RT_ENTITIES(E) \
+    E(flight,    FLIGHT_FIELDS)    \
+    E(gate,      GATE_FIELDS)      \
+    E(pax_group, PAX_GROUP_FIELDS) \
+    E(deice_pad, DEICE_PAD_FIELDS)

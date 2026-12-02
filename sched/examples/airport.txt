@@ -1,0 +1,7 @@
+# Project PDF, milestone 5 (1 tick = 1 ms):
+#   T1 critical events every 20 ms, T2 passenger queues every 50 ms,
+#   T3 periodic AI analysis every 100 ms.
+#   ./build/schedsim sched/examples/airport.txt --compare
+task events  C=5  T=20
+task queues  C=10 T=50
+task ai      C=20 T=100

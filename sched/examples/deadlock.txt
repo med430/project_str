@@ -1,0 +1,9 @@
+# Nested locks taken in opposite order: T2 takes R2 then R1, T1 takes R1 then R2.
+#   ./build/schedsim sched/examples/deadlock.txt -p fp -r pip   -> DEADLOCK
+#   ./build/schedsim sched/examples/deadlock.txt -p fp -r pcp   -> no deadlock
+task T1 C=4 T=20 O=1 P=1
+task T2 C=4 T=20 O=0 P=2
+cs   T1 R1 start=0 len=3
+cs   T1 R2 start=1 len=1
+cs   T2 R2 start=0 len=3
+cs   T2 R1 start=2 len=1

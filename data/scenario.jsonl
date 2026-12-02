@@ -1,0 +1,5 @@
+{"at_ms": 800,  "type": "QUEUE_UPDATE",   "payload": {"zone": "security", "people": 120}}
+{"at_ms": 900,  "type": "GATE_DOWN",      "payload": {"gate": "G12"}}
+{"at_ms": 1000, "type": "DELAY_REPORTED", "payload": {"flight": "TU701", "delay_min": 20}}
+{"at_ms": 1600, "type": "DELAY_REPORTED", "payload": {"flight": "TU702", "delay_min": 15}}
+{"at_ms": 1620, "type": "DELAY_REPORTED", "payload": {"flight": "TU703", "delay_min": 40}}

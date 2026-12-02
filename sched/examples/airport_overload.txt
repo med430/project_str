@@ -1,0 +1,7 @@
+# Same tasks + gate allocation under load (several simultaneous events).
+# U = 0.95: RM vs EDF differ here.
+#   ./build/schedsim sched/examples/airport_overload.txt --compare
+task events  C=5  T=20
+task queues  C=10 T=50
+task ai      C=20 T=100
+task gates   C=12 T=40

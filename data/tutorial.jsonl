@@ -1,0 +1,4 @@
+{"at_ms": 500,  "type": "ICING_ALERT", "payload": {"flight": "TU701", "temp_c": -3}}
+{"at_ms": 600,  "type": "ICING_ALERT", "payload": {"flight": "TU702", "temp_c": -4}}
+{"at_ms": 700,  "type": "ICING_ALERT", "payload": {"flight": "TU703", "temp_c": -5}}
+{"at_ms": 2200, "type": "ICING_ALERT", "payload": {"flight": "TU703", "temp_c": -5}}

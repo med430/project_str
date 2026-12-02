@@ -1,0 +1,6 @@
+[
+  { "id": "G12", "terminal": "T1", "walk_min": 8,  "state": "BUSY", "flight": "TU701" },
+  { "id": "G15", "terminal": "T1", "walk_min": 6,  "state": "FREE", "flight": "" },
+  { "id": "G18", "terminal": "T2", "walk_min": 12, "state": "BUSY", "flight": "TU702" },
+  { "id": "G20", "terminal": "T2", "walk_min": 14, "state": "BUSY", "flight": "TU703" }
+]

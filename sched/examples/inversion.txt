@@ -1,0 +1,9 @@
+# Priority inversion: L holds R, H waits for R, M (no resource) preempts L.
+#   ./build/schedsim sched/examples/inversion.txt -p fp -r none   -> H misses its deadline
+#   ./build/schedsim sched/examples/inversion.txt -p fp -r pip    -> L inherits H's priority
+#   ./build/schedsim sched/examples/inversion.txt -p fp -r pcp
+task H C=3 T=30 D=8 O=2 P=1
+task M C=6 T=30 O=3 P=2
+task L C=5 T=30 O=0 P=3
+cs   H R start=1 len=1
+cs   L R start=1 len=3

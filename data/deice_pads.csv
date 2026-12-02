@@ -1,0 +1,4 @@
+# De-icing pads (tutorial, owner: deicing_node)
+id,state,flight,fluid_l
+PAD1,FREE,,1200
+PAD2,FREE,,900
