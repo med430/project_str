@@ -1,0 +1,9 @@
+# IDE
+.idea/
+
+# Build output
+build/
+cmake-build-*/
+
+# Python
+__pycache__/
