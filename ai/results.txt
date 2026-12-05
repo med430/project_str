@@ -1,0 +1,37 @@
+Data: 243975 real connections (BTS, July 2025, hubs ATL, CLT, DEN, DFW, ORD), missed = 11.3%
+Split by date: train days 1-16 (122833), validation 17-23 (56779), test 24-31 (64363)
+Label: missed if real gate-to-gate time < 45 min, or the arriving flight was diverted
+
+Test days 24-31 (threshold chosen on validation days, never on test):
+Method                       ROC-AUC  PR-AUC   thr   Prec    Rec     F1  missed not seen  false alarms
+------------------------------------------------------------------------------------------------------
+Rule: remaining < 45 min       0.884   0.528  0.50   0.61   0.83  0.706             1182          3738
+Rule: old ai_stub formula      0.931   0.709  0.70   0.69   0.78  0.732             1565          2465
+Logistic regression            0.946   0.800  0.20   0.69   0.82  0.751             1290          2558
+Random forest                  0.958   0.826  0.35   0.73   0.79  0.757             1510          2063
+Gradient boosting              0.960   0.832  0.40   0.75   0.76  0.758             1669          1788
+(test set: 7078 missed connections out of 64363)
+
+Inference time for ONE connection (mean / 99th percentile, microseconds):
+  Gradient boosting, sklearn                  777.7    831.3
+  Logistic regression, sklearn                438.6    525.9
+  Gradient boosting, exported (AI node)        24.6     40.1
+  exported model: 100 trees, depth <= 6 -> at most 600 comparisons
+
+Kept for the AI node: gradient boosting (ai/model.json), decision threshold 0.40
+Kept for C / edge (include/risk_model.h, milestone 6): logistic regression, threshold 0.20
+
+Milestone-6 burst (tests/ai_sched_data.h): ATL, July 31, 21:00-21:59, 30 real connections, 11 really missed
+
+Logistic regression weights (standardized features, + = more risk):
+  delay_min       +4.129
+  taxi_out_min    +0.489
+  block_min       +0.014
+  sched_conn_min  -1.707
+  arr_hour        -0.077
+  next_ac_delay   -0.231
+
+Project scenario (data/scenario.jsonl) with the exported model:
+  TU701 (+20, 35 min left, G12 down)   risk = 0.58  -> HOLD
+  TU702 (+15, 75 min left)             risk = 0.02  -> NO_HOLD
+  TU703 (+40, 25 min left)             risk = 0.44  -> HOLD

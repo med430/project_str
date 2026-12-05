@@ -7,3 +7,6 @@ cmake-build-*/
 
 # Python
 __pycache__/
+
+# Raw BTS downloads (rebuild data/connections_bts.csv with ai/build_dataset.py)
+On_Time_Reporting_*

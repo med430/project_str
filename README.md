@@ -12,6 +12,7 @@ make                    # builds everything into build/
 ./run_demo.sh           # DEMO 1: the airport scenario, end to end
 ./run_tutorial.sh       # DEMO 2: the de-icing feature from the tutorial
 ./build/schedsim sched/examples/airport.txt --compare    # RM vs DM vs EDF vs LLF
+./build/ai_sched        # milestone 6: fixed order vs AI order, measured
 ```
 
 Needs `gcc`, `make`, `python3`. Optional: `sudo` for real-time priorities
@@ -56,7 +57,8 @@ Try the professor's live demo while it runs:
 | `broker/` | The message router |
 | `nodes/` | The airport nodes (flight, decision) |
 | `examples/` | The tutorial node (de-icing) |
-| `python/` | `rtbus.py` (Python nodes), `entities.py` (generated), `inject.py`, AI stub, examples |
+| `python/` | `rtbus.py` (Python nodes), `entities.py` (generated), `inject.py`, AI node (`ai_stub.py` + `risk_model.py`), examples |
+| `ai/` | Real dataset builder (BTS flights), training, trained model (`model.json`), results |
 | `data/` | Data files and scenarios |
 | `sched/examples/` | Task sets for the scheduling simulator |
 | `tests/` | Race condition demo, live priority inversion, data loading |
@@ -72,6 +74,7 @@ Try the professor's live demo while it runs:
 | [docs/DATA.md](docs/DATA.md) | Define data, load files, owner/replica rules |
 | [docs/EVENTS.md](docs/EVENTS.md) | See every event and its payload |
 | [docs/SCHEDULING.md](docs/SCHEDULING.md) | Use the simulator (RM, DM, EDF, LLF, servers, PIP/PCP) |
+| [docs/AI.md](docs/AI.md) | The AI model (milestone 2) and AI-driven scheduling (milestone 6) |
 
 ## Several machines
 

@@ -19,7 +19,7 @@ Names are constants in `include/events.h` (C) and `rtbus.ev` (Python).
 | --- | --- | --- |
 | `FLIGHT_DELAY` | flight → decision | `flight, delay_min, pax, transfer_pax, gate, next_flight, conn_min, queue_min, t0` |
 | `AI_REQUEST` | decision → `ai` | same as `FLIGHT_DELAY` |
-| `AI_RISK` | ai → decision | same + `risk` (0–1), `infer_ms` |
+| `AI_RISK` | ai → decision | same + `risk` (0–1), `threshold` (hold if `risk >= threshold`, tuned by `ai/train.py`), `infer_ms` |
 | `DECISION` | decision → all | `flight, gate, next_flight, action (HOLD_CONNECTION / NO_HOLD), risk, source (ai / fallback), e2e_ms` |
 | `GATES_STATE` | decision → all (every 1 s) | `{"G12":"DOWN","G15":"TU701",...}` |
 | `DEICE_DECISION` | deicing → all | `flight, action (DEICE / WAIT), pad, from_gate` |
