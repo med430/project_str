@@ -68,6 +68,7 @@ Try the professor's live demo while it runs:
 | File | Read it to... |
 | --- | --- |
 | [docs/TUTORIAL.md](docs/TUTORIAL.md) | Build a feature step by step (start here) |
+| [docs/TP.md](docs/TP.md) | Learn each layer with 7 small exercises (bus, tasks, semaphores, PIP/PCP, RM/EDF) |
 | [docs/FRAMEWORK.md](docs/FRAMEWORK.md) | Look up the API and the coding patterns |
 | [docs/DATA.md](docs/DATA.md) | Define data, load files, owner/replica rules |
 | [docs/EVENTS.md](docs/EVENTS.md) | See every event and its payload |
