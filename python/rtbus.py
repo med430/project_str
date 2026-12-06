@@ -11,6 +11,8 @@ Python nodes are for work WITHOUT hard deadlines (AI, injection, screens,
 logging): the GIL and the garbage collector make timing unpredictable.
 """
 import json
+import os
+import signal
 import socket
 import sys
 import time
@@ -35,12 +37,20 @@ class ev:
     DEICE_PAD_UPDATED = "DEICE_PAD_UPDATED"
 
 
+def _stop(*_):
+    raise KeyboardInterrupt
+
+
 def now_us():
     return time.time_ns() // 1000
 
 
 class Node:
-    def __init__(self, name, host="127.0.0.1", port=5000, retries=50):
+    def __init__(self, name, host=None, port=None, retries=50):
+        """host/port default to $RT_BROKER_HOST / $RT_BROKER_PORT, else 127.0.0.1:5000."""
+        host = host or os.environ.get("RT_BROKER_HOST", "127.0.0.1")
+        port = int(port or os.environ.get("RT_BROKER_PORT", 5000))
+        signal.signal(signal.SIGTERM, _stop)       # docker stop -> clean exit
         self.name = name
         self._next_id = 0
         self._handlers = []
@@ -69,7 +79,8 @@ class Node:
         self.publish("SUB", {"topic": msg_type}, dest="broker")
 
     def run(self, seconds=None):
-        end = None if seconds is None else time.time() + seconds
+        """Dispatch messages for `seconds` (None or 0 = until Ctrl+C / docker stop)."""
+        end = None if not seconds else time.time() + seconds
         try:
             while end is None or time.time() < end:
                 self.sock.settimeout(None if end is None else max(0.01, end - time.time()))

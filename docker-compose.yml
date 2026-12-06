@@ -1,0 +1,50 @@
+# Distributed version: every node in its own container, linked by the broker.
+#
+#   docker compose up --build              start the system (Ctrl+C: nodes print their stats)
+#   docker compose run --rm inject         2nd terminal: play data/scenario.jsonl
+#   docker compose run --rm inject --delay TU701 25      one live event
+#   docker compose run --rm inject --icing TU702
+#   docker compose down                    remove the containers
+#
+# Port 5000 is published: a node on another PC can join with this PC's IP.
+
+x-node: &node
+  image: str-airport
+  init: true                    # forwards Ctrl+C / docker stop to the node
+  depends_on: [broker]
+  environment:
+    RT_BROKER_HOST: broker      # containers find each other by service name
+
+services:
+  broker:
+    build: .
+    image: str-airport
+    init: true
+    command: ["./build/broker", "5000"]
+    ports: ["5000:5000"]
+
+  flight:                       # owns flights (data/flights.csv)
+    <<: *node
+    command: ["./build/flight_node", "broker", "5000", "0"]
+
+  decision:                     # owns gates (data/gates.json), replica of flights
+    <<: *node
+    command: ["./build/decision_node", "broker", "5000", "0"]
+
+  ai:                           # Python, fake model
+    <<: *node
+    command: ["python3", "python/ai_stub.py"]
+
+  deicing:                      # tutorial node
+    <<: *node
+    command: ["./build/deicing_node", "broker", "5000", "0"]
+
+  monitor:                      # Python, watches everything, keeps replicas
+    <<: *node
+    command: ["python3", "python/examples/monitor.py", "0"]
+
+  inject:                       # not started by "up": use "docker compose run --rm inject ..."
+    <<: *node
+    profiles: ["tools"]
+    entrypoint: ["python3", "python/inject.py"]
+    command: ["data/scenario.jsonl"]

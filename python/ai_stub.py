@@ -21,8 +21,8 @@ import time
 from entities import Flight, Gate, Replica
 from rtbus import Node, ev
 
-HOST = sys.argv[1] if len(sys.argv) > 1 else "127.0.0.1"
-PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 5000
+HOST = sys.argv[1] if len(sys.argv) > 1 else None     # None = $RT_BROKER_HOST or local
+PORT = int(sys.argv[2]) if len(sys.argv) > 2 else None
 
 try:
     from risk_model import RiskModel, features_from_payload
@@ -69,5 +69,5 @@ flights = Replica(node, Flight)
 gates = Replica(node, Gate)
 node.subscribe(ev.GATE_DOWN, on_gate_down)
 node.subscribe(ev.AI_REQUEST, on_request)
-print(f"[ai] connected to {HOST}:{PORT}", flush=True)
+print("[ai] connected", flush=True)
 node.run()

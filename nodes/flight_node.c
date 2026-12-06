@@ -1,6 +1,6 @@
 /* flight_node.c — NODE A: Flight Monitor.
  *
- * Usage: ./build/flight_node [host] [port] [run_seconds]     (from the project folder)
+ * Usage: ./build/flight_node [host] [port] [run_seconds, 0 = forever]     (from the project folder)
  *
  * OWNER of: flights (data/flights.csv), passenger groups (data/pax_groups.jsonl)
  *
@@ -131,7 +131,7 @@ int main(int argc, char **argv) {
     rt_bus_subscribe(EV_DECISION, on_decision, NULL);
     rt_bus_start();
 
-    sleep((unsigned)run_s);
+    rt_run(run_s);                           /* 0 = until Ctrl+C / docker stop */
     rt_task_stop_all();
     rt_task_print_stats();
     rt_bus_close();

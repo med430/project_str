@@ -137,7 +137,7 @@ int main(int argc, char **argv) {
     rt_bus_subscribe(EV_ICING_ALERT, on_icing, NULL);
     rt_bus_start();
 
-    sleep((unsigned)run_s);
+    rt_run(run_s);                           /* 0 = until Ctrl+C / docker stop */
     rt_task_stop_all();
     rt_task_print_stats();                   /* STEP 7: the measurements */
     rt_table_print(g_pads);

@@ -3,6 +3,8 @@
 #include "rt_log.h"
 
 #include <errno.h>
+#include <signal.h>
+#include <unistd.h>
 #include <pthread.h>
 #include <sched.h>
 #include <stdio.h>
@@ -190,6 +192,18 @@ rt_task_t *rt_task_create(const rt_task_cfg_t *cfg) {
            cfg->name, cfg->kind == RT_PERIODIC ? "PERIODIC" : "SPORADIC",
            cfg->period_ms, cfg->deadline_ms, cfg->wcet_ms, cfg->priority);
     return t;
+}
+
+static volatile sig_atomic_t g_stop;
+static void on_signal(int sig) { (void)sig; g_stop = 1; }
+
+void rt_run(int seconds) {
+    struct sigaction sa = { .sa_handler = on_signal };
+    sigaction(SIGINT, &sa, NULL);
+    sigaction(SIGTERM, &sa, NULL);
+    for (int elapsed = 0; !g_stop && (seconds <= 0 || elapsed < seconds * 10); elapsed++)
+        usleep(100 * 1000);
+    if (g_stop) rt_log("stopping (signal received)");
 }
 
 void rt_task_stop_all(void) {

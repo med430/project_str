@@ -124,6 +124,10 @@ static void on_update(const rt_msg_t *m, void *ctx) {
 void rt_table_own(rt_table_t *t) {
     t->owner = 1;
     rt_bus_subscribe(EV_SNAPSHOT_REQUEST, on_snapshot_request, t);
+    /* announce everything once: replicas that started BEFORE us get the data */
+    char *obj = malloc(t->e->size);
+    for (int i = 0; rt_table_at(t, i, obj) == 0; i++) publish(t, obj, "*");
+    free(obj);
 }
 
 void rt_table_replicate(rt_table_t *t) {

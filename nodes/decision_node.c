@@ -1,6 +1,6 @@
 /* decision_node.c — NODE C: Decision / Scheduler.
  *
- * Usage: ./build/decision_node [host] [port] [run_seconds]
+ * Usage: ./build/decision_node [host] [port] [run_seconds, 0 = forever]
  *
  * Tasks:
  *   T_forward   SPORADIC        D=50ms   HIGH  FLIGHT_DELAY -> AI_REQUEST (to node "ai")
@@ -221,7 +221,7 @@ int main(int argc, char **argv) {
     rt_bus_subscribe(EV_GATE_DOWN, on_gate_down, NULL);
     rt_bus_start();
 
-    sleep((unsigned)run_s);
+    rt_run(run_s);                           /* 0 = until Ctrl+C / docker stop */
     rt_task_stop_all();
     rt_task_print_stats();
     rt_bus_close();

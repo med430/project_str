@@ -60,6 +60,9 @@ int        rt_task_trigger_ex(rt_task_t *t, const rt_msg_t *msg, int deadline_ms
  * or the deadline if 0). Prints the resulting priority table. */
 void       rt_task_apply_policy(rt_prio_policy_t policy);
 void       rt_task_stop_all(void);
+/* Keeps the node running for `seconds` (0 = forever), or until Ctrl+C or
+ * `docker stop`. Then call rt_task_stop_all() and rt_task_print_stats(). */
+void       rt_run(int seconds);
 void       rt_task_print_stats(void);
 
 #endif
