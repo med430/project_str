@@ -65,6 +65,15 @@ static void flight_monitor(rt_task_t *self, const rt_msg_t *trigger, void *ctx) 
     }
 }
 
+/* ---- T2: periodic passenger queue monitor -------------------------------- */
+static void queue_monitor(rt_task_t *self, const rt_msg_t *trigger, void *ctx) {
+    (void)self; (void)trigger; (void)ctx;
+    pthread_mutex_lock(&g_mx);
+    int people = g_queue_people;
+    pthread_mutex_unlock(&g_mx);
+    rt_log("security queue: %d people (~%d min)", people, people / PEOPLE_PER_MIN);
+}
+
 /* ---- handlers ------------------------------------------------------------- */
 static void on_delay_reported(const rt_msg_t *m, void *ctx) {
     (void)ctx;
@@ -122,6 +131,10 @@ int main(int argc, char **argv) {
         .name = "flight_monitor", .kind = RT_PERIODIC, .period_ms = 100,
         .deadline_ms = 100, .wcet_ms = 1, .crit = RT_CRIT_HIGH, .priority = 80,
         .fn = flight_monitor });
+    rt_task_create(&(rt_task_cfg_t){
+        .name = "queue_monitor", .kind = RT_PERIODIC, .period_ms = 500,
+        .deadline_ms = 500, .wcet_ms = 1, .crit = RT_CRIT_MED, .priority = 50,
+        .fn = queue_monitor });
 
     if (rt_bus_connect(host, port, "flight") < 0) return 1;
     rt_table_own(g_flights);

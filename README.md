@@ -18,6 +18,20 @@ make                    # builds everything into build/
 Needs `gcc`, `make`, `python3`. Optional: `sudo` for real-time priorities
 (`sudo ./build/inversion_live`).
 
+## Run with Docker on Windows
+
+Install and start Docker Desktop with the WSL 2 backend, then in PowerShell
+from this project folder run:
+
+```powershell
+docker build -t project-str .
+docker run --rm -p 5000:5000 project-str
+```
+
+The container builds the app and runs the end-to-end airport demo. Its output
+appears in the terminal; the scenario finishes after a few seconds. The broker
+is published on port 5000 while the demo runs.
+
 ## How it fits together
 
 ```
