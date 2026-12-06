@@ -3,7 +3,7 @@
 #
 #   broker  <-  flight_node (C, owns flights)       reads data/flights.csv
 #           <-  decision_node (C, owns gates)       reads data/gates.json
-#           <-  ai_stub.py (Python, fake model)
+#           <-  ai_stub.py (Python, connection-risk model, docs/AI.md)
 #           <-  monitor.py (Python, watches + replicas)
 #           <-  inject.py plays data/scenario.jsonl (G12 down, TU701/702/703 delayed)
 #

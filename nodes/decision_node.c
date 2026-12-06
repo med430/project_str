@@ -33,7 +33,7 @@
 #include <unistd.h>
 
 #define AI_TIMEOUT_MS  200
-#define RISK_THRESHOLD 0.70
+#define RISK_THRESHOLD 0.70   /* default; the AI sends its own tuned "threshold" (milestone 2) */
 #define MAX_PENDING    16
 
 static rt_pool_t  *g_gates;          /* synchronization: who may take a gate   */
@@ -63,6 +63,8 @@ static void decide(const char *payload, double risk, const char *source) {
     json_get_str(payload, "gate", gate, sizeof gate);
     json_get_str(payload, "next_flight", next, sizeof next);
     json_get_num(payload, "t0", &t0);
+    double threshold = RISK_THRESHOLD;                   /* tuned on validation data by ai/train.py */
+    json_get_num(payload, "threshold", &threshold);
 
     snprintf(new_gate, sizeof new_gate, "%s", gate);
     if (rt_pool_state(g_gates, gate) == RT_RES_DOWN) {           /* need a new gate */
@@ -79,7 +81,7 @@ static void decide(const char *payload, double risk, const char *source) {
     if (rt_table_get(g_flights, flight, &f) == 0)
         rt_log("%s: %d passengers aboard, %d connecting to %s", flight, f.pax, f.transfer_pax, f.next_flight);
 
-    const char *action = risk >= RISK_THRESHOLD ? "HOLD_CONNECTION" : "NO_HOLD";
+    const char *action = risk >= threshold ? "HOLD_CONNECTION" : "NO_HOLD";
     double e2e_ms = t0 > 0 ? (rt_wall_us() - (int64_t)t0) / 1000.0 : -1;
     char out[512];
     snprintf(out, sizeof out,

@@ -7,7 +7,7 @@ OBJ  = build/rt_log.o build/rt_msg.o build/rt_bus.o build/rt_task.o build/rt_res
        build/rt_sched.o build/rt_sync.o build/rt_entity.o build/rt_table.o
 BINS = build/broker build/flight_node build/decision_node build/race_demo \
        build/schedsim build/inversion_live build/load_test \
-       build/deicing_node
+       build/deicing_node build/ai_sched
 
 all: $(BINS) python/entities.py
 
@@ -60,3 +60,6 @@ clean:
 	rm -rf build
 
 .PHONY: all demo tutorial entities clean
+
+build/ai_sched: tests/ai_sched.c tests/ai_sched_data.h include/risk_model.h $(LIB)
+	$(CC) $(CFLAGS) $< $(LIB) -o $@ $(LDFLAGS)
