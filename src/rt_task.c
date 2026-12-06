@@ -7,6 +7,7 @@
 #include <unistd.h>
 #include <pthread.h>
 #include <sched.h>
+#include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -18,7 +19,7 @@
 struct rt_task {
     rt_task_cfg_t   cfg;
     pthread_t       th;
-    volatile int    running;
+    atomic_int      running;
     /* sporadic job queue (unordered array; pop picks the best job) */
     rt_msg_t        q[RT_QUEUE_LEN];
     int64_t         q_release[RT_QUEUE_LEN], q_absd[RT_QUEUE_LEN];
@@ -60,12 +61,19 @@ static void *periodic_main(void *arg) {
     rt_task_t *t = arg;
     struct timespec next;
     clock_gettime(CLOCK_MONOTONIC, &next);
-    while (t->running) {
+    while (atomic_load(&t->running)) {
         int64_t release = (int64_t)next.tv_sec * 1000000 + next.tv_nsec / 1000;
         run_job(t, NULL, release, release + (int64_t)t->cfg.deadline_ms * 1000);
         next.tv_nsec += (long)t->cfg.period_ms * 1000000L;
         while (next.tv_nsec >= 1000000000L) { next.tv_nsec -= 1000000000L; next.tv_sec++; }
-        clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, NULL);
+        int rc;
+        do {
+            rc = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, NULL);
+        } while (rc == EINTR && atomic_load(&t->running));
+        if (rc != 0 && rc != EINTR) {
+            rt_log("clock_nanosleep failed for %s: %s", t->cfg.name, strerror(rc));
+            break;
+        }
     }
     return NULL;
 }
@@ -96,8 +104,8 @@ static void *sporadic_main(void *arg) {
     rt_task_t *t = arg;
     for (;;) {
         pthread_mutex_lock(&t->mx);
-        while (t->qn == 0 && t->running) pthread_cond_wait(&t->cv, &t->mx);
-        if (!t->running) { pthread_mutex_unlock(&t->mx); break; }
+        while (t->qn == 0 && atomic_load(&t->running)) pthread_cond_wait(&t->cv, &t->mx);
+        if (!atomic_load(&t->running)) { pthread_mutex_unlock(&t->mx); break; }
         int b = pick_job(t);
         rt_msg_t msg = t->q[b];
         int64_t release = t->q_release[b], absd = t->q_absd[b];
@@ -166,7 +174,7 @@ rt_task_t *rt_task_create(const rt_task_cfg_t *cfg) {
     if (g_ntasks >= RT_MAX_TASKS) return NULL;
     rt_task_t *t = calloc(1, sizeof *t);
     t->cfg = *cfg;
-    t->running = 1;
+    atomic_init(&t->running, 1);
     pthread_mutex_init(&t->mx, NULL);
     pthread_cond_init(&t->cv, NULL);
     void *(*entry)(void *) = cfg->kind == RT_PERIODIC ? periodic_main : sporadic_main;
@@ -210,7 +218,7 @@ void rt_task_stop_all(void) {
     for (int i = 0; i < g_ntasks; i++) {
         rt_task_t *t = g_tasks[i];
         pthread_mutex_lock(&t->mx);
-        t->running = 0;
+        atomic_store(&t->running, 0);
         pthread_cond_broadcast(&t->cv);
         pthread_mutex_unlock(&t->mx);
     }

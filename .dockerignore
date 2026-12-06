@@ -1,8 +1,10 @@
+.git
+.gitignore
 build/
+cmake-build-*/
+.idea/
+__pycache__/
+**/__pycache__/
 *.tar.gz
 *.zip
-.git/
-.idea/
-cmake-build-*/
 *.exe
-__pycache__/

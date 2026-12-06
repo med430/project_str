@@ -18,6 +18,26 @@ make                    # builds everything into build/
 Needs `gcc`, `make`, `python3`. Optional: `sudo` for real-time priorities
 (`sudo ./build/inversion_live`).
 
+## Run with Docker on Windows
+
+Install and start Docker Desktop with the WSL 2 backend, then in PowerShell
+from this project folder run (`.\str` with no argument lists every command):
+
+```powershell
+.\str build             # build the image (again after every code change)
+.\str demo              # DEMO 1, everything in one container
+.\str tutorial          # DEMO 2
+.\str up                # distributed: one container per node, until Ctrl+C
+.\str inject            # 2nd window: play data/scenario.jsonl into "up"
+.\str inject --delay TU701 25      # or one live event (--gate-down, --queue, --icing)
+.\str down              # remove the "up" containers
+```
+
+Without `str.cmd` (macOS, Linux): `docker build -t str-airport .`,
+`docker run --rm str-airport`, `docker compose up`,
+`docker compose run --rm inject`. Port 5000 is published by `up`, so a node
+on another PC can join with this PC's IP.
+
 ## How it fits together
 
 ```
