@@ -1,0 +1,151 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{url}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\title{Milestone 4: Synchronization and Shared Resources}
+\author{AI Smart Airport project}
+\date{7 December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Objective}
+
+Milestone 4 studies concurrent access to shared resources. In the airport
+scenario, two flights may need a replacement gate at nearly the same time.
+The system must ensure that a gate is not assigned to both flights. We
+demonstrated the race with the provided gate-pool test, then compared mutex
+wait times under no priority-inheritance protocol, Priority Inheritance
+Protocol (PIP), and Priority Ceiling Protocol (PCP).
+
+\section{Gate-allocation race and synchronization}
+
+The test starts two requester threads together. Both request one of two free
+gates, G15 and G18. In the unsynchronized version, each thread searches for a
+free gate and marks its selection without protecting that combined operation.
+Both can therefore observe G15 as free before either records its reservation.
+The test includes a short delay in this search-and-mark window to make the race
+observable.
+
+The synchronized pool uses two mechanisms. A counting semaphore tracks the
+number of free gates and prevents more successful acquisitions than available
+resources. A mutex protects the critical section that finds a free gate and
+changes its state to busy. The mutex is important because decrementing the
+free-resource count alone does not make the state search and update atomic.
+The production decision node also configures the pool mutex to use PIP.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Test configuration & Conflicts & Rounds \\
+\midrule
+No semaphore or mutex & 200 & 200 \\
+Semaphore and mutex enabled & 0 & 200 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In this run, both flights selected the same gate in every unsynchronized
+round, while no duplicate assignment occurred in the synchronized rounds.
+This is experimental evidence for the race and the fix; a finite test is not
+by itself a formal proof for every possible execution.
+
+\section{Priority inversion}
+
+The live test uses three threads on one CPU. Low-priority thread L locks a
+mutex and performs 30 ms of CPU work inside the critical section. High-priority
+thread H requests the same mutex after 5 ms. Medium-priority thread M begins
+60 ms of CPU work after 6 ms and does not use the mutex. Without a protocol,
+M can preempt L while L holds the mutex, extending the time H is blocked. With
+PIP, L temporarily inherits H's priority; PCP applies an immediate priority
+ceiling. In either case, L can finish its critical section without being
+preempted by M.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Mutex protocol & H's measured wait for the mutex (ms) \\
+\midrule
+None & 85.2 \\
+PIP & 25.1 \\
+PCP & 25.2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For this execution, PIP and PCP reduced H's wait by about 60 ms compared with
+no protocol. These are measurements from one run on the available Docker
+environment, not guaranteed execution times. Scheduling privileges and host
+load can affect the measurements.
+
+\section{Shared-resource inventory}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}YYp{3.1cm}@{}}
+\toprule
+Resource & Accessing work & Protection & Purpose \\
+\midrule
+Gate reservation pool &
+Decision task; gate-down event handler; snapshot task &
+Counting semaphore and mutex (PIP configured for the pool mutex) &
+Tracks free gates and makes selection plus reservation atomic. \\
+\addlinespace
+Gate table &
+Decision task and gate-down handler; bus snapshot/update callbacks &
+Internal mutex in \texttt{rt\_table} &
+Protects gate records while they are read or changed. \\
+\addlinespace
+Flight table &
+Flight event handlers and periodic monitor; decision node reads its replica &
+Internal mutex in \texttt{rt\_table}; one owner publishes updates to replicas &
+Prevents concurrent table access from corrupting flight records and defines
+which node is allowed to publish changes. \\
+\addlinespace
+Pending delays and security-queue count &
+Flight event handlers, flight monitor, and queue monitor &
+\texttt{g\_mx} in the flight node &
+Protects the pending-event list and queue value while handlers and periodic
+tasks update or read them. \\
+\addlinespace
+Pending AI requests &
+Forwarding task, decision task, and watchdog &
+\texttt{g\_pending\_mx} in the decision node &
+Prevents concurrent AI responses and watchdog timeouts from racing while
+requests are added or cleared. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Timeout and conclusion}
+
+The decision node requests a replacement gate with a 50 ms timeout. If every
+usable gate is busy (or none becomes available before the timeout), the
+request returns instead of waiting indefinitely, and the decision can report
+that no replacement gate was found. Bounding this wait helps keep the
+decision task responsive.
+
+The experiment illustrates why shared-resource access must be synchronized:
+without protection, concurrent reservations produced duplicate gate
+assignments; with the semaphore and mutex, the tested rounds produced none.
+The inversion test also shows why real-time mutex protocols matter: PIP and
+PCP prevent a medium-priority task from unnecessarily delaying a high-priority
+task through a lower-priority lock holder.
+
+\textit{Implementation references: \url{tests/race_demo.c},
+\url{tests/inversion_live.c}, \url{src/rt_resource.c},
+\url{nodes/decision_node.c}, \url{src/rt_table.c}, and
+\url{nodes/flight_node.c}.}
+
+\end{document}
