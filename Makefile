@@ -6,7 +6,7 @@ LIB  = build/librtair.a
 OBJ  = build/rt_log.o build/rt_msg.o build/rt_bus.o build/rt_task.o build/rt_resource.o \
        build/rt_sched.o build/rt_sync.o build/rt_entity.o build/rt_table.o
 BINS = build/broker build/flight_node build/decision_node build/race_demo \
-       build/schedsim build/inversion_live build/load_test \
+       build/schedsim build/inversion_live build/load_test build/bus_bench \
        build/deicing_node build/ai_sched
 
 all: $(BINS) python/entities.py
@@ -39,6 +39,9 @@ build/deicing_node: examples/deicing_node.c $(LIB)
 	$(CC) $(CFLAGS) $< $(LIB) -o $@ $(LDFLAGS)
 
 build/load_test: tests/load_test.c $(LIB)
+	$(CC) $(CFLAGS) $< $(LIB) -o $@ $(LDFLAGS)
+
+build/bus_bench: tests/bus_bench.c $(LIB)
 	$(CC) $(CFLAGS) $< $(LIB) -o $@ $(LDFLAGS)
 
 build/schedsim: tools/schedsim.c $(LIB)

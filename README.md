@@ -31,6 +31,9 @@ from this project folder run (`.\str` with no argument lists every command):
 .\str inject            # 2nd window: play data/scenario.jsonl into "up"
 .\str inject --delay TU701 25      # or one live event (--gate-down, --queue, --icing)
 .\str down              # remove the "up" containers
+.\str bench             # M7: round-trip time at 10 to 10 000 messages/s
+.\str bench serve       # 2-PC test, 1st PC: broker + echo node (port 5000)
+.\str bench 192.168.1.10           # 2-PC test, 2nd PC: measure against the 1st
 ```
 
 While the distributed system is running, open
