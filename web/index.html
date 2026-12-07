@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b172a">
+  <title>Smart Airport | Operations</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Smart Airport operations home">
+      <span class="brand-mark" aria-hidden="true">SA</span>
+      <span><strong>SMART AIRPORT</strong><small>REAL-TIME OPERATIONS</small></span>
+    </a>
+    <div class="connection"><span id="connection-dot" class="dot"></span><span id="connection-label">Connecting to broker</span></div>
+  </header>
+
+  <main>
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">AIRPORT CONTROL CENTER</p>
+        <h1>Operations overview</h1>
+        <p class="muted">Live flight, gate and decision state from the airport nodes.</p>
+      </div>
+      <div class="updated">LAST EVENT <strong id="last-event">Waiting for node data</strong></div>
+    </section>
+
+    <section class="metrics" aria-label="System summary">
+      <article class="metric-card"><span class="metric-icon blue">✈</span><div><span class="metric-label">FLIGHTS TRACKED</span><strong id="flight-count">—</strong><small>Loaded from flight owner</small></div></article>
+      <article class="metric-card"><span class="metric-icon green">▦</span><div><span class="metric-label">GATES AVAILABLE</span><strong id="gate-count">—</strong><small id="gate-detail">—</small></div></article>
+      <article class="metric-card"><span class="metric-icon amber">◎</span><div><span class="metric-label">SECURITY QUEUE</span><strong id="queue-count">—</strong><small>People waiting</small></div></article>
+      <article class="metric-card"><span class="metric-icon violet">◷</span><div><span class="metric-label">AVG EVENT → DECISION</span><strong id="average-e2e">—</strong><small>Latest observed decisions</small></div></article>
+    </section>
+
+    <section class="content-grid">
+      <div class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">LIVE STATUS</p><h2>Flight operations</h2></div><span id="flight-total" class="count-pill">0 flights</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>FLIGHT</th><th>SCHEDULE</th><th>DELAY</th><th>GATE</th><th>STATUS</th></tr></thead>
+            <tbody id="flights-body"><tr><td colspan="5" class="empty">Waiting for flight data…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">RESOURCE STATUS</p><h2>Gates</h2></div><span id="gate-total" class="count-pill">0 gates</span></div>
+        <div id="gates-list" class="gate-list"><p class="empty">Waiting for gate data…</p></div>
+      </div>
+    </section>
+
+    <section class="content-grid lower-grid">
+      <div class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">PROFESSOR’S DEMO</p><h2>Send an airport event</h2></div><span class="live-pill"><span class="dot"></span> LIVE</span></div>
+        <div class="event-forms">
+          <form id="delay-form" class="event-form">
+            <div class="form-title"><span class="form-icon blue">✈</span><div><strong>Report a delay</strong><small>Starts the flight monitoring and decision path</small></div></div>
+            <label for="delay-flight">Flight</label><select id="delay-flight" required></select>
+            <label for="delay-minutes">Delay in minutes</label><input id="delay-minutes" type="number" min="0" max="1440" value="25" required>
+            <button type="submit">Report delay <span aria-hidden="true">→</span></button>
+          </form>
+          <form id="gate-form" class="event-form">
+            <div class="form-title"><span class="form-icon amber">▦</span><div><strong>Mark a gate down</strong><small>Tests gate reassignment and reservation</small></div></div>
+            <label for="down-gate">Gate</label><select id="down-gate" required></select>
+            <span class="spacer-label"> </span><span class="form-hint">The decision node will look for an available gate.</span>
+            <button type="submit">Mark gate down <span aria-hidden="true">→</span></button>
+          </form>
+          <form id="queue-form" class="event-form">
+            <div class="form-title"><span class="form-icon violet">◎</span><div><strong>Update security queue</strong><small>Updates passenger processing pressure</small></div></div>
+            <label for="queue-people">People waiting</label><input id="queue-people" type="number" min="0" max="10000" value="150" required>
+            <span class="spacer-label"> </span><span class="form-hint">Valid range: 0–10,000 people.</span>
+            <button type="submit">Update queue <span aria-hidden="true">→</span></button>
+          </form>
+        </div>
+        <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">RECENT OUTPUT</p><h2>Decision log</h2></div><span id="decision-total" class="count-pill">0 decisions</span></div>
+        <div id="decisions-list" class="activity-list"><p class="empty">Decisions will appear here as the system processes events.</p></div>
+        <div class="panel-subheading"><p class="eyebrow">EVENT STREAM</p><span>Latest messages from the broker</span></div>
+        <div id="events-list" class="event-list"><p class="empty">Waiting for events…</p></div>
+      </div>
+    </section>
+
+    <footer><span>SMART AIRPORT · PART C INTEGRATION DEMO</span><span>Dashboard updates automatically</span></footer>
+  </main>
+</body>
+</html>

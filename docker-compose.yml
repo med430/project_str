@@ -11,6 +11,7 @@
 x-node: &node
   image: str-airport
   init: true                    # forwards Ctrl+C / docker stop to the node
+  cap_add: [SYS_NICE]           # permits nodes to request real-time scheduling
   depends_on: [broker]
   environment:
     RT_BROKER_HOST: broker      # containers find each other by service name
@@ -42,6 +43,11 @@ services:
   monitor:                      # Python, watches everything, keeps replicas
     <<: *node
     command: ["python3", "python/examples/monitor.py", "0"]
+
+  dashboard:                    # local web UI for live state and demo events
+    <<: *node
+    command: ["python3", "python/dashboard.py"]
+    ports: ["127.0.0.1:8080:8080"]
 
   inject:                       # not started by "up": use "docker compose run --rm inject ..."
     <<: *node

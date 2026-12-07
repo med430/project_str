@@ -33,6 +33,20 @@ from this project folder run (`.\str` with no argument lists every command):
 .\str down              # remove the "up" containers
 ```
 
+While the distributed system is running, open
+[`http://localhost:8080`](http://localhost:8080) for the airport dashboard.
+It shows live flights, gates, queue updates, decisions and event-to-decision
+times. Its controls send the same delay, gate-down and queue events as
+`.\str inject`. The dashboard is local to this PC and is not part of the
+real-time decision path.
+
+For the 16-flight burst experiment, start from a fresh stack and run
+`docker compose run --rm inject data/scenario_overload.jsonl`. Compose grants
+`SYS_NICE` to node containers so task threads can request `SCHED_FIFO`; if the
+runtime reports that real-time privileges are unavailable, it falls back to
+`SCHED_OTHER`. See [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) for measured
+results and the presentation walkthrough.
+
 Without `str.cmd` (macOS, Linux): `docker build -t str-airport .`,
 `docker run --rm str-airport`, `docker compose up`,
 `docker compose run --rm inject`. Port 5000 is published by `up`, so a node
