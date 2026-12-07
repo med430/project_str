@@ -1,0 +1,8 @@
+# Same tasks as airport.txt + a rare but urgent alert (C=2 T=100 D=5).
+# D < T for the alert, so Deadline Monotonic differs from Rate Monotonic:
+#   ./build/schedsim sched/examples/airport_dm.txt --compare
+# M5: DM differs from RM because the alert has a shorter relative deadline.
+task events  C=5  T=20
+task queues  C=10 T=50
+task ai      C=20 T=100
+task alert   C=2  T=100 D=5

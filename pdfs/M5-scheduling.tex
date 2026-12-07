@@ -1,0 +1,203 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{url}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\title{Milestone 5: RM, DM, and EDF Scheduling}
+\author{Aya Gaha}
+\date{7 December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Objective and method}
+
+This study compares Rate Monotonic (RM), Deadline Monotonic (DM), and
+Earliest Deadline First (EDF) scheduling for periodic airport tasks. The
+simulator uses one tick per millisecond. We first analyze the task sets by
+hand, then compare the results with \texttt{schedsim}. Unless noted, tasks
+are preemptive, execute on one processor, and do not use shared resources in
+these scheduling examples.
+
+\section{Baseline task set}
+
+The project task set contains event processing, passenger-queue analysis,
+and AI analysis.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Task & Execution $C$ (ms) & Period $T$ (ms) & Deadline $D$ (ms) \\
+\midrule
+Events & 5 & 20 & 20 \\
+Queues & 10 & 50 & 50 \\
+AI & 20 & 100 & 100 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The utilization is
+\[
+U = \frac{5}{20}+\frac{10}{50}+\frac{20}{100}=0.650.
+\]
+For three tasks, the Liu--Layland sufficient bound is
+\[
+U_{\mathrm{LL}}=3(2^{1/3}-1)\approx 0.780.
+\]
+Since $U \leq U_{\mathrm{LL}}$, the task set passes this sufficient RM test.
+The response-time recurrence for a task $i$ is
+\[
+R_i=C_i+\sum_{j\in hp(i)}
+  \left\lceil\frac{R_i}{T_j}\right\rceil C_j,
+\]
+where $hp(i)$ is the set of tasks with higher fixed priority.
+
+Under RM, shorter periods have higher priority: events, queues, then AI.
+The response times are
+\[
+R_{\mathrm{events}}=5,\qquad
+R_{\mathrm{queues}}=10+\left\lceil\frac{R}{20}\right\rceil 5=15,
+\]
+\[
+R_{\mathrm{AI}}=20+
+  \left\lceil\frac{R}{20}\right\rceil 5+
+  \left\lceil\frac{R}{50}\right\rceil 10
+  :\quad 20\to35\to40\to40.
+\]
+All meet their deadlines. The baseline Gantt chart begins with events from
+0--5 ms, queues from 5--15 ms, and AI from 15--20 ms. Events then preempt AI
+at 20 ms; AI resumes at 25 ms and completes at 40 ms. The simulator reported
+zero misses for RM, DM, and EDF, with maximum response times of 5, 15, and
+40 ms respectively. RM and DM coincide because each deadline equals its
+period; EDF also schedules this task set without misses.
+
+\section{A short-deadline alert: when DM differs from RM}
+
+To distinguish DM from RM, we add a rare alert task with execution time
+2 ms, period 100 ms, and relative deadline 5 ms. The resulting task set is
+in \url{sched/examples/airport_dm.txt}.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Task & $C$ (ms) & $T$ (ms) & $D$ (ms) \\
+\midrule
+Events & 5 & 20 & 20 \\
+Queues & 10 & 50 & 50 \\
+AI & 20 & 100 & 100 \\
+Alert & 2 & 100 & 5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here $U=0.670$. RM uses periods as priorities, so the alert has the same
+period as AI and RM does not promote it for its urgent deadline. In the
+simulator's observed RM schedule, AI runs before the alert; the alert
+completes after its deadline. The RM run reported one miss and a maximum
+alert response of 47 ms.
+
+DM uses relative deadlines as priorities. The alert's 5 ms deadline gives
+it the highest priority, ahead of events (20 ms), queues (50 ms), and AI
+(100 ms). The simulator reported zero misses under DM, with maximum response
+times of 2 ms for alert, 7 ms for events, 17 ms for queues, and 47 ms for AI.
+EDF also had zero misses in this run.
+
+The four-task Liu--Layland bound is approximately 0.757, but the alert has
+$D<T$. The standard Liu--Layland guarantee assumes implicit deadlines
+($D=T$), so this bound does not establish schedulability for the modified
+task set. The simulator's RM response-time analysis stops when an iteration
+first exceeds the alert's 5 ms deadline: it prints 37 ms, while continuing
+the recurrence to its fixed point gives 47 ms, matching the simulated
+maximum. Either result shows that the 5 ms deadline is missed.
+
+\section{Overload task set}
+
+The overload example adds a gate-allocation task to the baseline.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Task & $C$ (ms) & $T$ (ms) & $D$ (ms) \\
+\midrule
+Events & 5 & 20 & 20 \\
+Queues & 10 & 50 & 50 \\
+AI & 20 & 100 & 100 \\
+Gates & 12 & 40 & 40 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The utilization is
+\[
+U=\frac{5}{20}+\frac{10}{50}+\frac{20}{100}+\frac{12}{40}=0.950.
+\]
+For four tasks the Liu--Layland bound is
+$4(2^{1/4}-1)\approx0.757$. Since $U$ is above the bound, the sufficient
+test is inconclusive; this alone does not mean the task set is unschedulable.
+
+Under RM, the priority order is events ($T=20$), gates ($T=40$), queues
+($T=50$), then AI ($T=100$). AI is the lowest-priority task. Its response-time
+recurrence is
+\[
+R_{\mathrm{AI}}=20+
+  \left\lceil\frac{R}{20}\right\rceil 5+
+  \left\lceil\frac{R}{40}\right\rceil 12+
+  \left\lceil\frac{R}{50}\right\rceil 10.
+\]
+Iteration gives
+\[
+20\to47\to69\to84\to101\to116\to116.
+\]
+Thus AI's response time is 116 ms, exceeding its 100 ms deadline. In the
+200 ms simulation, RM and DM each had one miss; the AI maximum response was
+116 ms. RM's printed analysis stops at 101 ms, its first iterate above the
+deadline, which is already sufficient to report a miss. Continuing the
+recurrence reaches the fixed point of 116 ms, matching the simulated result.
+The early-stop behavior is in \url{src/rt_sched.c}.
+
+All deadlines in this overload task set equal their periods, so DM and RM
+have the same fixed-priority ordering. EDF had zero misses in the simulation.
+Because the deadlines are implicit and $U=0.950\leq1$, the EDF utilization
+test also predicts schedulability under the assumptions of this model.
+The simulator's EDF comparison reported maximum responses of 10 ms for
+events, 34 ms for queues, 74 ms for AI, and 25 ms for gates.
+
+\section{Summary}
+
+\begin{center}
+\begin{tabular}{lrrrl}
+\toprule
+Task set & RM misses & DM misses & EDF misses & Main result \\
+\midrule
+Baseline & 0 & 0 & 0 & All three policies meet deadlines. \\
+Short-deadline alert & 1 & 0 & 0 & DM prioritizes the urgent alert. \\
+Overload & 1 & 1 & 0 & RM/DM miss AI; EDF meets deadlines. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+RM priority depends on period; DM priority depends on relative deadline.
+They agree when deadlines equal periods, but may differ when a task has a
+shorter deadline than its period. EDF selects the ready job with the earliest
+absolute deadline and, for implicit-deadline periodic tasks on one processor,
+can schedule task sets with utilization up to 100\% under the model
+assumptions. The experiments also show why overload must be tested: the
+overload task set passes the EDF utilization test but misses a deadline under
+fixed-priority RM/DM.
+
+\textit{Task-set files: \url{sched/examples/airport.txt},
+\url{sched/examples/airport_dm.txt}, and
+\url{sched/examples/airport_overload.txt}.}
+
+\end{document}
